@@ -179,7 +179,18 @@ export default async function(ctx){
   var dL=dds(LEG), dT=dds(TRM), dF=dds(FOL), dI=dds(INT);
 
   // ── 颜色：液态玻璃高对比方案 ───
-  var AC={
+  const glass = String(ctx.env?.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic";
+  var AC=glass ? {
+    legal: { light: "#AC2D37", dark: "#FF9797" },
+    term: { light: "#006B55", dark: "#71F2C8" },
+    folk: { light: "#865300", dark: "#FFD98A" },
+    intl: { light: "#16558E", dark: "#8BC7FF" },
+    main: { light: "#161C27", dark: "#FFFFFF" },
+    sub: { light: "#303846", dark: "#F0F3FA" },
+    dim: { light: "#505C70", dark: "#CDD7E6" },
+    faint: { light: "#18253966", dark: "#FFFFFF66" },
+    sep: { light: "#18253930", dark: "#FFFFFF30" },
+  } : {
     legal:"#FF8D8D",
     term :"#71F2C8",
     folk :"#FFD98A",
@@ -202,7 +213,7 @@ export default async function(ctx){
     }
     return {
       label:days+"天",
-      color:"rgba(255,255,255,0.72)",
+      color:glass ? AC.dim : "rgba(255,255,255,0.72)",
       weight:"semibold"
     };
   }
@@ -257,7 +268,7 @@ export default async function(ctx){
 
   var headerRight = col([
     row([
-      ic("calendar", 12, "rgba(255,255,255,0.72)"),
+      ic("calendar", 12, glass ? AC.dim : "rgba(255,255,255,0.72)"),
       t((now.getMonth()+1)+"月"+now.getDate()+"日", 15, "semibold", AC.main),
     ],{gap:4}),
     t("星期"+wkCN+" · "+astro, 10, "medium", AC.sub),
@@ -275,7 +286,7 @@ export default async function(ctx){
     type:"widget",
     padding:[11,12,10,12],
     gap:0,
-    backgroundGradient:{
+    ...(glass ? {} : { backgroundGradient:{
       type:"linear",
       colors:[
         "rgba(16,24,48,0.96)",
@@ -286,7 +297,7 @@ export default async function(ctx){
       stops:[0,0.42,0.82,1],
       startPoint:{x:0,y:0},
       endPoint:{x:1,y:1},
-    },
+    } }),
     children:[
       header,
       sp(6),

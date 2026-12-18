@@ -142,7 +142,21 @@ export default async function (ctx) {
   endPoint: { x: 1, y: 1 }
  };
 
- const COLORS = {
+ const glass = String(ctx.env?.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic";
+ const COLORS = glass ? {
+  primary: { light: "#211A13", dark: "#FFF6E7" },
+  secondary: { light: "#493F32", dark: "#F4E9D9" },
+  tertiary: { light: "#605442", dark: "#D9CFBF" },
+  gold: { light: "#855500", dark: "#F5C76B" },
+  goldSoft: "rgba(245,199,107,0.18)",
+  card: { light: "#FFFFFF24", dark: "#FFFFFF0F" },
+  cardBorder: { light: "#70450A30", dark: "#F5C76B30" },
+  p92: { light: "#895100", dark: "#FFBF47" },
+  p95: { light: "#A13B00", dark: "#FF9658" },
+  p98: { light: "#A11C3B", dark: "#FF8692" },
+  diesel: { light: "#09663D", dark: "#65E799" },
+  trend: { light: "#145B92", dark: "#8CCBFF" },
+ } : {
   primary: "#FFF6E7",
   secondary: "rgba(255,244,225,0.82)",
   tertiary: "rgba(255,236,205,0.58)",
@@ -293,7 +307,7 @@ export default async function (ctx) {
    gap:3,
    padding:[10,4,10,4],
    children:[
-    // 🏷️ 黑金版：去框但强化字号与颜色，让油品名更抓眼
+    // 🏷️ 去框但强化字号与颜色，让油品名更抓眼
     {
      type:"text",
      text:row.label,
@@ -320,7 +334,7 @@ export default async function (ctx) {
   type:"widget",
   padding:[11,10,11,10],
   gap:7,
-  backgroundGradient: backgroundGradient,
+  ...(glass ? {} : { backgroundGradient }),
   refreshAfter:refreshTime,
   children:[
    // 🔹 标题栏 + 右上角调价信息

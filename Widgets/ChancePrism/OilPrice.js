@@ -55,12 +55,13 @@ export default async function (ctx) {
   const family = ctx.widgetFamily || "systemMedium";
   const env = ctx.env || {};
 
+  const glass = String(ctx.env?.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic";
   const C = {
     bg: { light: "#F5F1E8", dark: "#181612" },
-    card: { light: "#FFFFFFD8", dark: "#26231D" },
-    soft: { light: "#EAE5DA", dark: "#312D26" },
+    card: glass ? { light: "#FFFFFF36", dark: "#FFFFFF16" } : { light: "#FFFFFFD8", dark: "#26231D" },
+    soft: glass ? { light: "#3324080B", dark: "#FFFFFF09" } : { light: "#EAE5DA", dark: "#312D26" },
     text: { light: "#26231F", dark: "#F5F2EC" },
-    secondary: { light: "#7A746B", dark: "#B8B0A4" },
+    secondary: glass ? { light: "#544F49", dark: "#D9D5CE" } : { light: "#7A746B", dark: "#B8B0A4" },
     accent: { light: "#2E7D5B", dark: "#66C49A" },
     up: { light: "#C34A3A", dark: "#FF8A7A" },
     down: { light: "#2E7D5B", dark: "#66C49A" },
@@ -359,7 +360,7 @@ export default async function (ctx) {
       refreshAfter,
       padding: 12,
       gap: 8,
-      backgroundColor: C.bg,
+      ...(glass ? {} : { backgroundColor: C.bg }),
       children: [
         header(),
         {
@@ -385,7 +386,7 @@ export default async function (ctx) {
       refreshAfter,
       padding: 14,
       gap: 10,
-      backgroundColor: C.bg,
+      ...(glass ? {} : { backgroundColor: C.bg }),
       children: [
         header(),
         {
@@ -456,7 +457,7 @@ export default async function (ctx) {
       refreshAfter,
       padding: 16,
       gap: 10,
-      backgroundColor: C.bg,
+      ...(glass ? {} : { backgroundColor: C.bg }),
       children: [
         header(),
 
@@ -500,7 +501,7 @@ export default async function (ctx) {
       refreshAfter,
       padding: 18,
       gap: 12,
-      backgroundColor: C.bg,
+      ...(glass ? {} : { backgroundColor: C.bg }),
       children: [
         header(),
         {

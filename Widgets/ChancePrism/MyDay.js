@@ -41,11 +41,12 @@ export default async function (ctx) {
     return `data:image/svg+xml;base64,${base64Utf8(svg)}`;
   }
 
+  const glass = String(ctx.env?.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic";
   const C = {
     bg: { light:"#F4F0E8", dark:"#181714" },
     text: { light:"#29251F", dark:"#F4EFE8" },
-    sub: { light:"#80766A", dark:"#AEA397" },
-    line: { light:"#DDD5C9", dark:"#39342E" },
+    sub: glass ? { light: "#505453", dark: "#D5DAD7" } : { light:"#80766A", dark:"#AEA397" },
+    line: glass ? { light: "#181D2433", dark: "#FFFFFF33" } : { light:"#DDD5C9", dark:"#39342E" },
     red: { light:"#B94B44", dark:"#EE8B84" },
     gold: { light:"#A97826", dark:"#DDB86D" },
     green: { light:"#2D7B5D", dark:"#70CFA3" },
@@ -227,7 +228,7 @@ export default async function (ctx) {
     refreshAfter,
     padding:isLarge?[14,16,14,16]:[11,13,11,13],
     gap:isLarge?8:6,
-    backgroundColor:C.bg,
+    ...(glass ? {} : { backgroundColor: C.bg }),
     children:[
       {type:"stack",direction:"row",alignItems:"end",gap:7,children:[
         Text(String(now.getDate()),isLarge?40:31,"bold",C.text),

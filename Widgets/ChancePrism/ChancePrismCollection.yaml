@@ -103,6 +103,13 @@ name: "Chance Prism"
 description: "SVG 数据可视化小组件合集"
 author: "Chance"
 
+env_schema:
+  WIDGET_STYLE:
+    name: "组件样式"
+    description: "glass 使用透明背景和半透明卡片，classic 保留原版配色。订阅圆环原版也是透明底。"
+    options: ["glass", "classic"]
+    default_value: "glass"
+
 scriptings:
 
   # -------------------------

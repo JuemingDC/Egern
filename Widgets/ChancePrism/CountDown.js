@@ -35,12 +35,13 @@ export default async function (ctx) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const todayTime = today.getTime();
 
+  const glass = String(ctx.env?.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic";
   const C = {
     bg: { light: "#F7F1E3", dark: "#201D18" },
-    card: { light: "#FFFDF7D9", dark: "#2A261F" },
+    card: glass ? { light: "#FFFFFF36", dark: "#FFFFFF16" } : { light: "#FFFDF7D9", dark: "#2A261F" },
     text: { light: "#292620", dark: "#F5EEE3" },
-    secondary: { light: "#777066", dark: "#BDB4A7" },
-    border: { light: "#D8D0C4AA", dark: "#4A4339AA" },
+    secondary: glass ? { light: "#544F49", dark: "#D9D5CE" } : { light: "#777066", dark: "#BDB4A7" },
+    border: glass ? { light: "#32281830", dark: "#FFFFFF30" } : { light: "#D8D0C4AA", dark: "#4A4339AA" },
     green: { light: "#3E8064", dark: "#78B394" },
     amber: { light: "#B98435", dark: "#D9AA64" },
     blue: { light: "#3E78B2", dark: "#78A9D5" },
@@ -359,7 +360,7 @@ export default async function (ctx) {
       refreshAfter,
       padding: 16,
       gap: 10,
-      backgroundColor: C.bg,
+      ...(glass ? {} : { backgroundColor: C.bg }),
       children: [
         header(),
         spacer(),
@@ -445,7 +446,7 @@ export default async function (ctx) {
       refreshAfter,
       padding,
       gap: 6,
-      backgroundColor: C.bg,
+      ...(glass ? {} : { backgroundColor: C.bg }),
       children: [
         header(),
         {
@@ -471,7 +472,7 @@ export default async function (ctx) {
       refreshAfter,
       padding: 18,
       gap: 10,
-      backgroundColor: C.bg,
+      ...(glass ? {} : { backgroundColor: C.bg }),
       children: [
         header(),
         {

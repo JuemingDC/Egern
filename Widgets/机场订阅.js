@@ -11,6 +11,12 @@ const MAX = 8;
 const REFRESH_MS = 60 * 60 * 1000;
 
 export default async function (ctx) {
+  const widget = await buildSubscription(ctx);
+  if (String(ctx.env?.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic") delete widget.backgroundColor;
+  return widget;
+}
+
+async function buildSubscription(ctx) {
   const family = ctx.widgetFamily || "systemMedium";
   const slots = readSlots(ctx);
   const refreshAfter = new Date(Date.now() + REFRESH_MS).toISOString();

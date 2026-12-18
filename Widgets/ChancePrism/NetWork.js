@@ -178,13 +178,13 @@ function divider() {
   return stack([], { height: 1, backgroundColor: C.line });
 }
 
-function panel(children, extra = {}) {
+function panel(config, children, extra = {}) {
   return stack(children, {
     direction: "column",
     alignItems: "start",
     gap: 6,
     padding: 10,
-    backgroundColor: C.panel,
+    backgroundColor: config.glass ? { light: "#FFFFFF24", dark: "#FFFFFF0F" } : C.panel,
     borderRadius: 12,
     ...extra,
   });
@@ -197,7 +197,7 @@ function root(children, config, extra = {}) {
     padding: extra.padding ?? 14,
     gap: extra.gap ?? 8,
     refreshAfter: config.refreshAfter,
-    backgroundColor: C.bg,
+    ...(config.glass ? {} : { backgroundColor: C.bg }),
     ...extra,
   };
 }
@@ -613,6 +613,7 @@ function buildConfig(ctx) {
   const refreshMinutes = clampInt(env.REFRESH_MINUTES, 5, 120, 15);
   return {
     title: cut(env.TITLE || "网络状态", 16),
+    glass: String(ctx.env?.WIDGET_STYLE || "glass").trim().toLowerCase() !== "classic",
     family: ctx.widgetFamily || "systemMedium",
     privacy: parseBool(env.PRIVACY, true),
     debug: parseBool(env.DEBUG, false),
@@ -804,7 +805,7 @@ function renderSmall(data, config) {
       spacer(),
       text(formatLatency(exit?.latency), "headline", "bold", latencyColor(exit?.latency), { maxLines: 1 }),
     ], { direction: "row", alignItems: "center", gap: 6 }),
-    panel([
+    panel(config, [
       metricRow("公网", displayIP, C.text, { valueSize: "caption1", minScale: 0.7 }),
       metricRow("运营商", cut(exit?.isp || exit?.org || "未知", 20), C.text, { valueSize: "caption1", minScale: 0.72 }),
     ], { padding: 6, gap: 3 }),
@@ -833,7 +834,7 @@ function renderMedium(data, config) {
       text(mode.label, "caption1", "semibold", mode.color, { maxLines: 1 }),
     ], { direction: "row", alignItems: "center", gap: 6 }),
     stack([
-      panel([
+      panel(config, [
         text(cut(formatPlace(exit), 22), "title3", "bold", C.text, { maxLines: 1, minScale: 0.72 }),
         stack([
           text(formatLatency(exit?.latency), "headline", "bold", latencyColor(exit?.latency), { maxLines: 1 }),
@@ -845,7 +846,7 @@ function renderMedium(data, config) {
         metricRow("ASN", exit?.asn ? `AS${exit.asn}` : "—", C.text, { valueSize: "caption1" }),
         metricRow("运营商", cut(exit?.isp || exit?.org || "未知", 22), C.text, { valueSize: "caption1", minScale: 0.72 }),
       ], { flex: 5, padding: 8, gap: 4 }),
-      panel([
+      panel(config, [
         stack([
           text("媒体可用性", "subheadline", "semibold", C.text, { maxLines: 1 }),
           spacer(),
@@ -857,9 +858,9 @@ function renderMedium(data, config) {
   ], config, { padding: 10, gap: 6 });
 }
 
-function exitPanel(title, symbol, exit, privacy, emphasis) {
+function exitPanel(config, title, symbol, exit, privacy, emphasis) {
   const displayIP = privacy ? maskIP(exit?.ip) : exit?.ip || "—";
-  return panel([
+  return panel(config, [
     stack([
       sf(symbol, emphasis, 14),
       text(title, "subheadline", "semibold", C.text, { maxLines: 1, minScale: 0.82 }),
@@ -872,7 +873,7 @@ function exitPanel(title, symbol, exit, privacy, emphasis) {
       detailField("ASN", exit?.asn ? `AS${exit.asn}` : "—", { size: "caption1", minScale: 0.86 }),
     ], { direction: "row", alignItems: "start", gap: 10 }),
     detailField("运营商", cut(exit?.isp || exit?.org || "未知", 24), { size: "caption1", minScale: 0.84 }),
-  ], { flex: 1, height: 112, padding: 9, gap: 4, backgroundColor: C.panelStrong });
+  ], { flex: 1, height: 112, padding: 9, gap: 4, backgroundColor: config.glass ? { light: "#FFFFFF40", dark: "#FFFFFF1A" } : C.panelStrong });
 }
 
 function detailField(label, value, options = {}) {
@@ -885,7 +886,7 @@ function detailField(label, value, options = {}) {
   ], { direction: "column", alignItems: "start", gap: 1, flex: options.flex || 1 });
 }
 
-function detailPanel(data) {
+function detailPanel(config, data) {
   const local = data.local;
   const dns = local.dns.slice(0, 2).join(" / ") || "—";
   const interfaceName = local.ipv4Interface || local.ipv6Interface || "—";
@@ -899,7 +900,7 @@ function detailPanel(data) {
     }),
   ], { direction: "row", alignItems: "center", gap: 10, flex: 1 });
 
-  return panel([
+  return panel(config, [
     sectionTitle("wifi", "本地网络", local.connection.type),
     divider(),
     stack([
@@ -915,9 +916,9 @@ function detailPanel(data) {
   ], { flex: 1, padding: 10, gap: 5 });
 }
 
-function mediaPanel(data, columns) {
+function mediaPanel(config, data, columns) {
   const summary = mediaSummary(data.media || []);
-  return panel([
+  return panel(config, [
     stack([
       sf("play.rectangle.on.rectangle", C.blue, 14),
       ...((data.media || []).map((item) => mediaIcon(item, 26))),
@@ -939,11 +940,11 @@ function renderLarge(data, config) {
       text(mode.label, "caption1", "semibold", mode.color, { maxLines: 1 }),
     ], { direction: "row", alignItems: "center", gap: 5, height: 24 }),
     stack([
-      exitPanel("本地公网", "house.and.flag.fill", data.direct, config.privacy, C.blue),
-      exitPanel("当前出口", "shield.lefthalf.filled", data.route, config.privacy, C.accent),
+      exitPanel(config, "本地公网", "house.and.flag.fill", data.direct, config.privacy, C.blue),
+      exitPanel(config, "当前出口", "shield.lefthalf.filled", data.route, config.privacy, C.accent),
     ], { direction: "row", alignItems: "start", gap: 8, height: 114 }),
-    detailPanel(data),
-    mediaPanel(data, 6),
+    detailPanel(config, data),
+    mediaPanel(config, data, 6),
   ];
 
   if (config.debug && data.errors?.length) {
@@ -967,11 +968,11 @@ function renderExtraLarge(data, config) {
     ], { direction: "row", alignItems: "center", gap: 7 }),
     stack([
       stack([
-        exitPanel("本地公网", "house.and.flag.fill", data.direct, config.privacy, C.blue),
-        exitPanel("当前出口", "shield.lefthalf.filled", data.route, config.privacy, C.accent),
+        exitPanel(config, "本地公网", "house.and.flag.fill", data.direct, config.privacy, C.blue),
+        exitPanel(config, "当前出口", "shield.lefthalf.filled", data.route, config.privacy, C.accent),
       ], { direction: "column", alignItems: "start", gap: 9, flex: 4 }),
-      detailPanel(data),
-      mediaPanel(data, 4),
+      detailPanel(config, data),
+      mediaPanel(config, data, 4),
     ], { direction: "row", alignItems: "start", gap: 10, flex: 1 }),
     stack([
       text(`数据源：${data.route?.source || data.direct?.source || "缓存"}`, "caption2", "regular", C.sub, { maxLines: 1 }),
